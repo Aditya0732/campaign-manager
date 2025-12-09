@@ -113,52 +113,63 @@ class DashboardSummaryView(APIView):
     """
     
     def get(self, request):
-        # Placements by platform
-        platform_counts = (
-            ContentPlacement.objects
-            .values('platform')
-            .annotate(count=Count('id'))
-            .order_by('-count')
-        )
-        placements_by_platform = [
-            {'platform': item['platform'], 'count': item['count']}
-            for item in platform_counts
-        ]
-        
-        # Placements by status
-        status_counts = (
-            ContentPlacement.objects
-            .values('status')
-            .annotate(count=Count('id'))
-            .order_by('-count')
-        )
-        placements_by_status = [
-            {'status': item['status'], 'count': item['count']}
-            for item in status_counts
-        ]
-        
-        # Recent placements (last 10)
-        recent_placements = ContentPlacement.objects.select_related(
-            'campaign', 'campaign__client'
-        ).order_by('-created_at')[:10]
-        recent_serializer = ContentPlacementSerializer(recent_placements, many=True)
-        
-        # Totals
-        total_clients = Client.objects.count()
-        total_campaigns = Campaign.objects.count()
-        total_placements = ContentPlacement.objects.count()
-        active_campaigns = Campaign.objects.filter(status='active').count()
-        
-        # Return response directly (data is already properly formatted)
-        return Response({
-            'placements_by_platform': placements_by_platform,
-            'placements_by_status': placements_by_status,
-            'recent_placements': recent_serializer.data,
-            'total_clients': total_clients,
-            'total_campaigns': total_campaigns,
-            'total_placements': total_placements,
-            'active_campaigns': active_campaigns,
-        })
+        try:
+            # Placements by platform
+            platform_counts = (
+                ContentPlacement.objects
+                .values('platform')
+                .annotate(count=Count('id'))
+                .order_by('-count')
+            )
+            placements_by_platform = [
+                {'platform': item['platform'], 'count': item['count']}
+                for item in platform_counts
+            ]
+            
+            # Placements by status
+            status_counts = (
+                ContentPlacement.objects
+                .values('status')
+                .annotate(count=Count('id'))
+                .order_by('-count')
+            )
+            placements_by_status = [
+                {'status': item['status'], 'count': item['count']}
+                for item in status_counts
+            ]
+            
+            # Recent placements (last 10)
+            recent_placements = ContentPlacement.objects.select_related(
+                'campaign', 'campaign__client'
+            ).order_by('-created_at')[:10]
+            recent_serializer = ContentPlacementSerializer(recent_placements, many=True)
+            
+            # Totals
+            total_clients = Client.objects.count()
+            total_campaigns = Campaign.objects.count()
+            total_placements = ContentPlacement.objects.count()
+            active_campaigns = Campaign.objects.filter(status='active').count()
+            
+            # Return response directly (data is already properly formatted)
+            return Response({
+                'placements_by_platform': placements_by_platform,
+                'placements_by_status': placements_by_status,
+                'recent_placements': recent_serializer.data,
+                'total_clients': total_clients,
+                'total_campaigns': total_campaigns,
+                'total_placements': total_placements,
+                'active_campaigns': active_campaigns,
+            })
+        except Exception as e:
+            import traceback
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Dashboard summary error: {str(e)}")
+            logger.error(traceback.format_exc())
+            return Response(
+                {'error': f'Failed to load dashboard data: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 class YouTubeSearchView(APIView):

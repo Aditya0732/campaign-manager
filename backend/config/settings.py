@@ -14,7 +14,20 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-dev-key-change-me')
 
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')]
+# Railway provides RAILWAY_PUBLIC_DOMAIN, also check ALLOWED_HOSTS env var
+railway_domain = os.getenv('RAILWAY_PUBLIC_DOMAIN')
+allowed_hosts_env = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1')
+ALLOWED_HOSTS = [h.strip() for h in allowed_hosts_env.split(',') if h.strip()]
+
+# Add Railway domain if present
+if railway_domain:
+    ALLOWED_HOSTS.append(railway_domain)
+    # Also add without port if it has one
+    if ':' in railway_domain:
+        ALLOWED_HOSTS.append(railway_domain.split(':')[0])
+
+if os.getenv('PORT') and not DEBUG:
+   pass
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -35,6 +48,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'apps.core.middleware.RailwayHostMiddleware',  # Add before CommonMiddleware
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -105,6 +119,9 @@ REST_FRAMEWORK = {
 # CORS settings
 cors_origins = os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:3000')
 CORS_ALLOWED_ORIGINS = [origin.strip() for origin in cors_origins.split(',')]
+# Allow Railway domain if present
+if railway_domain:
+    CORS_ALLOWED_ORIGINS.append(f'https://{railway_domain}')
 CORS_ALLOW_CREDENTIALS = True
 
 # External API Keys

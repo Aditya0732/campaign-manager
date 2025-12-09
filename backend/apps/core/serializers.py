@@ -8,18 +8,9 @@ from .models import Client, Campaign, ContentPlacement
 class ContentPlacementSerializer(serializers.ModelSerializer):
     """Serializer for ContentPlacement model."""
     
-    platform_display = serializers.CharField(
-        source='get_platform_display', 
-        read_only=True
-    )
-    status_display = serializers.CharField(
-        source='get_status_display', 
-        read_only=True
-    )
-    placement_type_display = serializers.CharField(
-        source='get_placement_type_display',
-        read_only=True
-    )
+    platform_display = serializers.SerializerMethodField()
+    status_display = serializers.SerializerMethodField()
+    placement_type_display = serializers.SerializerMethodField()
 
     class Meta:
         model = ContentPlacement
@@ -30,6 +21,15 @@ class ContentPlacementSerializer(serializers.ModelSerializer):
             'notes', 'created_at', 'updated_at', 'planned_at', 'went_live_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+    
+    def get_platform_display(self, obj):
+        return obj.get_platform_display() if obj.platform else ''
+    
+    def get_status_display(self, obj):
+        return obj.get_status_display() if obj.status else ''
+    
+    def get_placement_type_display(self, obj):
+        return obj.get_placement_type_display() if obj.placement_type else ''
 
 
 class CampaignSerializer(serializers.ModelSerializer):
