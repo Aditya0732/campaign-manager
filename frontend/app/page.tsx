@@ -114,7 +114,8 @@ export default function Dashboard() {
             Failed to load dashboard
           </p>
           <p className="text-red-500 dark:text-red-400/70 text-sm mt-1">
-            Make sure the backend server is running on localhost:8000
+            Make sure the backend server is running on{" "}
+            {process.env.NEXT_PUBLIC_API_BASE_URL}
           </p>
         </div>
       </div>
