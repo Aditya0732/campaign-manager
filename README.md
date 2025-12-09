@@ -4,6 +4,12 @@ An internal tool for **Social Booster Media** to manage client campaigns and tra
 
 This prototype demonstrates how Social Booster Media could plan and track strategic visibility campaigns aligned with their current services.
 
+## 🌐 Live Demo
+
+**Frontend (Vercel):** [https://campaign-manager-lovat.vercel.app/](https://campaign-manager-lovat.vercel.app/)
+
+**Backend API (Railway):** [https://campaign-manager-production-9c38.up.railway.app/api/](https://campaign-manager-production-9c38.up.railway.app/api/)
+
 ## Features
 
 ### Core CRUD Operations
