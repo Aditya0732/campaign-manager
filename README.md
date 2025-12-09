@@ -1,4 +1,4 @@
-# Visibility Campaign & Placement Tracker
+# Campaign Manager - Track and analyze campaigns & placements
 
 An internal tool for **Social Booster Media** to manage client campaigns and track content/engagement placements across platforms (YouTube, Reddit).
 
